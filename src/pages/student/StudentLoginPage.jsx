@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Eye, EyeOff, GraduationCap, KeyRound, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
-import { loginStudent, requestPasswordReset } from '../../data/authClient';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Eye, EyeOff, GraduationCap, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
+import { akademikaApi } from '../../data/akademikaApi';
 
-export function StudentLoginPage({ onLogin }) {
+export function StudentLoginPage({ onLogin, initialError = '' }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -13,20 +13,15 @@ export function StudentLoginPage({ onLogin }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => { setError(initialError); }, [initialError]);
+
   const submit = async (event) => {
     event.preventDefault();
     setError('');
     setBusy(true);
     try {
-      const result = await loginStudent(username.trim(), password, remember);
-      if (result.role === 'admin' && result.admin?.name) {
-        onLogin(result);
-        return;
-      }
-      if (!result.student?.studentId || !result.student?.studentName) {
-        throw new Error('Layanan akun belum mengirim data mahasiswa yang valid.');
-      }
-      onLogin(result.student);
+      await akademikaApi.login(username.trim(), password, remember);
+      await onLogin();
     } catch (err) {
       setError(err.message || 'Login gagal. Periksa username dan password Anda.');
     } finally {
@@ -40,7 +35,7 @@ export function StudentLoginPage({ onLogin }) {
     setResetMessage('');
     setBusy(true);
     try {
-      const result = await requestPasswordReset(resetEmail.trim());
+      const result = await akademikaApi.forgotPassword(resetEmail.trim());
       setResetMessage(result.message || 'Jika akun ditemukan, petunjuk pemulihan akan dikirim ke email terdaftar.');
     } catch (err) {
       setError(err.message || 'Layanan pemulihan kata sandi belum tersedia.');
@@ -76,7 +71,7 @@ export function StudentLoginPage({ onLogin }) {
         <section className="login-visual-panel">
           <header className="login-brand"><span className="login-mark"><GraduationCap size={22} /></span><span>MIKAPAY<small>PEMBAYARAN AKADEMIK</small></span></header>
           <div className="login-story"><p className="login-period"><i /> LAYANAN MAHASISWA</p><h1>Urus tagihan<br />kuliah dari<br /><em>satu tempat.</em></h1><p>Masuk dengan akun Akademika untuk melihat tagihan UKT, memilih cara pembayaran, dan memantau statusnya.</p>
-            <div className="login-feature-grid"><div><strong>Tagihan UKT</strong><span>Jumlah dan periode pembayaran</span></div><div><strong>Pilihan pembayaran</strong><span>BNI Virtual Account atau QRIS</span></div><div><strong>Status pembayaran</strong><span>Pantau konfirmasi transaksi</span></div><div><strong>Riwayat</strong><span>Lihat transaksi sebelumnya</span></div></div>
+            <div className="login-feature-grid"><div><strong>Tagihan UKT</strong><span>Jumlah dan periode pembayaran</span></div><div><strong>Pilihan pembayaran</strong><span>BNI, Mandiri, BCA, atau QRIS</span></div><div><strong>Status pembayaran</strong><span>Pantau konfirmasi transaksi</span></div><div><strong>Riwayat</strong><span>Lihat transaksi sebelumnya</span></div></div>
           </div>
           <footer className="login-visual-footer"><span>© 2026 MIKAPAY. Layanan pembayaran akademik.</span><span><ShieldCheck size={15} /> Akun Akademika</span></footer>
         </section>
