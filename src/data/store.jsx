@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { INITIAL_TRANSACTIONS, INITIAL_API_LOGS, STUDENT_PRESETS } from './mockData';
 
 const StoreContext = createContext(null);
 
@@ -27,27 +26,27 @@ function nowTimestamp() {
 export function StoreProvider({ children }) {
   const [transactions, setTransactions] = useState(() => {
     try {
-      const s = localStorage.getItem('vm3_trx_v2');
-      return s ? JSON.parse(s) : INITIAL_TRANSACTIONS;
-    } catch { return INITIAL_TRANSACTIONS; }
+      const s = localStorage.getItem('vm3_trx_v3');
+      return s ? JSON.parse(s) : [];
+    } catch { return []; }
   });
 
   const [apiLogs, setApiLogs] = useState(() => {
     try {
-      const s = localStorage.getItem('vm3_logs_v2');
-      return s ? JSON.parse(s) : INITIAL_API_LOGS;
-    } catch { return INITIAL_API_LOGS; }
+      const s = localStorage.getItem('vm3_logs_v3');
+      return s ? JSON.parse(s) : [];
+    } catch { return []; }
   });
 
   const [toasts, setToasts] = useState([]);
 
   // Persist to localStorage
   useEffect(() => {
-    localStorage.setItem('vm3_trx_v2', JSON.stringify(transactions));
+    localStorage.setItem('vm3_trx_v3', JSON.stringify(transactions));
   }, [transactions]);
 
   useEffect(() => {
-    localStorage.setItem('vm3_logs_v2', JSON.stringify(apiLogs));
+    localStorage.setItem('vm3_logs_v3', JSON.stringify(apiLogs));
   }, [apiLogs]);
 
   const addToast = useCallback((title, message, type = 'info') => {
@@ -226,10 +225,10 @@ export function StoreProvider({ children }) {
   }, [addLog, addToast]);
 
   const resetAllData = useCallback(() => {
-    setTransactions(INITIAL_TRANSACTIONS);
-    setApiLogs(INITIAL_API_LOGS);
-    localStorage.removeItem('vm3_trx_v2');
-    localStorage.removeItem('vm3_logs_v2');
+    setTransactions([]);
+    setApiLogs([]);
+    localStorage.removeItem('vm3_trx_v3');
+    localStorage.removeItem('vm3_logs_v3');
     addToast('Data Direset', 'Semua data dikembalikan ke kondisi awal demo.', 'info');
   }, [addToast]);
 

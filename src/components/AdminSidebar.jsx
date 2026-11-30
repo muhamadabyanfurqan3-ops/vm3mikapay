@@ -39,15 +39,15 @@ export function AdminSidebar({ currentTab, setCurrentTab, isCollapsed, setIsColl
         </div>
 
         <nav className="p-3 space-y-1">
-          {/* Back to Dashboard (VM1) button */}
-          <button
-            onClick={() => {}}
-            title={isCollapsed ? 'Kembali ke Dashboard' : undefined}
+          {/* Return to the academic portal */}
+          <a
+            href="https://akademika.cloudfree.my.id/"
+            title={isCollapsed ? 'Kembali ke Akademika' : undefined}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer mb-2 border border-slate-200 border-dashed ${isCollapsed ? 'justify-center px-2' : ''}`}
           >
             <Home className="w-4 h-4 shrink-0 text-slate-400" />
-            {!isCollapsed && <span className="truncate text-xs">Kembali ke Dashboard</span>}
-          </button>
+            {!isCollapsed && <span className="truncate text-xs">Kembali ke Akademika</span>}
+          </a>
 
           <div className="h-px bg-slate-100 mb-1" />
 
